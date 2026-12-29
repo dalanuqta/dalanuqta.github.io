@@ -3,13 +3,15 @@
 Dalada namuna nuqtalarini yig'adigan, telefonga o'rnatiladigan bepul ilova: GPS, atribut, rasm. Internetsiz ishlaydi.
 
 - Yuklash: ZIP (SHP, CSV, GeoJSON, rasmlar) va KMZ
-- Nuqta va rasmlar faqat telefonning o'zida turadi, serverga yuborilmaydi
+- Nuqta va rasmlar avval telefonda saqlanadi. Google bilan kirilsa, internet bor joyda Firebase bazasiga o'zi yuboriladi va jamoa bilan ko'rinadi. Kirilmasa, hech narsa yuborilmaydi
 
 | Fayl | Vazifasi |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Ilova |
+| `bulut.js` | Firebase bilan aloqa |
+| `firestore.rules` | Baza ruxsatlari (Firebase konsoliga qo'lda qo'yiladi) |
 | `sw.js` | Internetsiz ishlash |
 | `manifest.webmanifest`, `icon-*.png` | Telefonga o'rnatish |
-| `libs/` | Leaflet, JSZip, Inter shrifti va litsenziyasi |
+| `libs/` | Leaflet, JSZip, Firebase SDK, Inter shrifti va litsenziyasi |
 
 Muallif: Mamajonov Umidjon

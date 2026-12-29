@@ -1,0 +1,70 @@
+rules_version = '2';
+// DalaNuqta. Loyihani faqat ruxsat berilgan hisob bazada ochadi, qolganlar taklif havolasi bilan qo'shiladi.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function kirgan() { return request.auth != null; }
+    function men() { return request.auth.uid; }
+    function ochaOladi() {
+      return kirgan() && request.auth.token.email_verified == true
+        && (request.auth.token.email == 'umidjonmamajonov1125@gmail.com'
+            || exists(/databases/$(db)/documents/ruxsat/$(request.auth.token.email)));
+    }
+    function egasi(p) { return kirgan() && get(/databases/$(db)/documents/loyihalar/$(p)).data.own == men(); }
+    function azo(p) { return kirgan() && exists(/databases/$(db)/documents/loyihalar/$(p)/azolar/$(men())); }
+
+    match /loyihalar/{p} {
+      function loyiha() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['n','F','t','u','own','ownN']) && d.own == men()
+          && d.n is string && d.n.size() > 0 && d.n.size() <= 60 && d.F is list && d.F.size() <= 40 && d.u is number;
+      }
+      allow get: if kirgan() && (resource.data.own == men() || azo(p));
+      allow create: if ochaOladi() && loyiha();
+      allow update: if kirgan() && resource.data.own == men() && loyiha();
+      allow delete: if kirgan() && resource.data.own == men();
+
+      match /maxfiy/kalit {
+        allow get, delete: if egasi(p);
+        allow create, update: if egasi(p) && request.resource.data.keys().hasOnly(['k'])
+          && request.resource.data.k is string && request.resource.data.k.size() >= 20;
+      }
+      match /azolar/{u} {
+        allow get: if kirgan() && (u == men() || egasi(p));
+        allow list: if egasi(p);
+        allow create, update: if kirgan() && u == men()
+          && request.resource.data.keys().hasOnly(['n','e','k','t'])
+          && request.resource.data.n is string && request.resource.data.n.size() <= 100
+          && request.resource.data.e == request.auth.token.email
+          && (egasi(p) || request.resource.data.k == get(/databases/$(db)/documents/loyihalar/$(p)/maxfiy/kalit).data.k);
+        allow delete: if kirgan() && (u == men() || egasi(p));
+      }
+      match /nuqtalar/{i} {
+        function nuqta() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['n','lat','lng','acc','alt','src','t','u','a','ph','by','byN','x','su'])
+            && d.su == request.time && d.lat is number && d.lng is number && d.u is number
+            && d.a is map && d.a.size() <= 40 && d.ph is list && d.ph.size() <= 30
+            && d.byN is string && d.byN.size() <= 100;
+        }
+        allow read: if azo(p);
+        allow create: if azo(p) && request.resource.data.by == men() && nuqta();
+        allow update: if azo(p) && request.resource.data.by == resource.data.by && nuqta()
+          && (resource.data.by == men() || egasi(p));
+        allow delete: if egasi(p);
+      }
+      match /rasmlar/{i} {
+        allow get: if azo(p);
+        allow list: if egasi(p);
+        allow create, update: if azo(p) && request.resource.data.by == men()
+          && (resource == null || resource.data.by == men())
+          && request.resource.data.keys().hasOnly(['pid','by','t','b'])
+          && request.resource.data.b is bytes && request.resource.data.b.size() <= 600000;
+        allow delete: if azo(p) && (resource == null || resource.data.by == men() || egasi(p));
+      }
+    }
+    match /users/{u}/loyihalar/{p} {
+      allow read, delete: if kirgan() && u == men();
+      allow create, update: if kirgan() && u == men() && request.resource.data.keys().hasOnly(['t']);
+    }
+  }
+}
