@@ -1,8 +1,8 @@
 /* DalaNuqta — internetsiz ishlash.
    Ilova fayllari: avval tarmoq (yangilanish darrov keladi), 3 soniyada javob bo'lmasa — saqlangan nusxa.
    Oddiy xarita (OpenStreetMap): ko'rilgan joylar o'zi saqlanib boradi. Esri surati saqlanmaydi: Esri shartlari bunga ruxsat bermaydi. */
-const APP='dalanuqta-app-2',TILE='dalanuqta-osm',MAXT=4000;
-const FILES=['./','app.js','style.css','manifest.webmanifest','icon-192.png','libs/leaflet.js','libs/leaflet.css','libs/jszip.min.js','libs/inter.woff'];
+const APP='dalanuqta-app-3',TILE='dalanuqta-osm',MAXT=4000;
+const FILES=['./','app.js','bulut.js','libs/firebase.js','style.css','manifest.webmanifest','icon-192.png','libs/leaflet.js','libs/leaflet.css','libs/jszip.min.js','libs/inter.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==APP&&x!==TILE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 let n=0;
