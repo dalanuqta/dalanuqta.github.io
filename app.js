@@ -7,17 +7,17 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const p2=n=>String(n).padStart(2,'0'),dD=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());},dT=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes());};
 
 /* ---------- baza ---------- */
-const DB=new Promise((ok,no)=>{const r=indexedDB.open('dalanuqta',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('points',{keyPath:'id'});d.createObjectStore('photos',{keyPath:'id'});d.createObjectStore('kv');};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('dalanuqta',2);r.onupgradeneeded=e=>{const d=r.result;if(e.oldVersion<1){d.createObjectStore('points',{keyPath:'id'});d.createObjectStore('photos',{keyPath:'id'});d.createObjectStore('kv');}if(e.oldVersion<2)d.createObjectStore('projects',{keyPath:'id'});};r.onblocked=()=>toast('Ilova boshqa oynada ham ochiq. Uni yoping.',9000);r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result);};r.onerror=()=>no(r.error);});
 const tx=async(st,m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction(st,m),q=f(t);t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error||new Error('Xotira to\'ldi'));});};
 const put=(s,v,k)=>tx([s],'readwrite',t=>k===undefined?t.objectStore(s).put(v):t.objectStore(s).put(v,k)),get=(s,k)=>tx([s],'readonly',t=>t.objectStore(s).get(k)),all=s=>tx([s],'readonly',t=>t.objectStore(s).getAll()),del=(s,k)=>tx([s],'readwrite',t=>t.objectStore(s).delete(k));
 
 /* ---------- holat ---------- */
 const PAL=['#f5c518','#ffffff','#2fbf5b','#ff7ab8','#2ec4d6','#4b8bff','#ff8a1f','#b98555','#b070ff','#ff5043','#a7e04a','#8f9bb3'];
-let P=[],F=null,S={prj:'',seq:0,exp:0,base:'esri',view:null};
+let P=[],F=null,Js=[],J=null,S={cur:'',base:'esri',view:null}; /* Js — loyihalar, J — ochiq loyiha: n nomi, F ustunlari, seq oxirgi raqam, exp oxirgi ZIP vaqti; P — faqat ochiq loyiha nuqtalari */
 const DEF=[{id:'tur',n:'Ekin turi',t:'list',o:["Bug'doy",'Paxta',"Bog'",'Sabzavot','Sholi','Beda',"Makkajo'xori","Yalang'och yer",'Boshqa']},{id:'hol',n:'Holati',t:'list',o:['Yaxshi',"O'rtacha",'Yomon']},{id:'izoh',n:'Izoh',t:'text'}];
 const cf=()=>F.find(f=>f.t==='list'),live=()=>P.filter(p=>!p.dr).sort((a,b)=>a.n-b.n);
 const col=p=>{const f=cf(),i=f?f.o.indexOf(p.a[f.id]):-1;return i<0?'#c9ced9':PAL[i%PAL.length];};
-const saveS=()=>put('kv',S,'s').catch(e=>toast('Saqlanmadi: '+e.message)),fresh=()=>live().filter(p=>(p.u||p.t)>S.exp);
+const saveS=()=>put('kv',S,'s').catch(e=>toast('Saqlanmadi: '+e.message)),saveJ=()=>J?put('projects',J).catch(e=>toast('Saqlanmadi: '+e.message)):null,fresh=()=>J?live().filter(p=>(p.u||p.t)>J.exp):[];
 
 /* ---------- xarita ---------- */
 const map=L.map('map',{zoomControl:false,attributionControl:true,maxZoom:20}).setView([40.6,71.3],8);map.attributionControl.setPrefix('');
@@ -30,28 +30,31 @@ map.on('moveend',()=>{const c=map.getCenter();S.view=[+c.lat.toFixed(6),+c.lng.t
 function draw(){LG.clearLayers();live().forEach(p=>{const s=28;L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',iconSize:[s,s],html:`<div class="pt" style="width:${s}px;height:${s}px;background:${col(p)}">${p.n}</div>`}),keyboard:true,title:'Nuqta '+p.n}).on('click',()=>open(p)).addTo(LG);});
  const n=live().length;$('#cnt').textContent=n||'';const fr=fresh();$('#dot').hidden=!fr.length;
  const old=fr.length&&Math.min(...fr.map(p=>p.u||p.t))<Date.now()-8*36e5;$('#warn').hidden=!old;if(old)$('#warn').textContent=`${fr.length} ta nuqta hali yuklab olinmagan. «Yuklash» bo'limidan ZIP qilib oling.`;
- $('#ttl').textContent=S.prj||'DalaNuqta';}
+ title();}
+const title=()=>$('#ttl').textContent=J?J.n:'DalaNuqta';
 
 /* ---------- GPS ---------- */
 let fix=null,wid=null,gErr='';
 function chip(){const e=$('#gps'),s=e.querySelector('span');e.className='';if(wid===null){s.textContent=gErr||'GPS o\'chiq';if(gErr)e.className='lo';return;}
  if(!fix||Date.now()-fix.t>20000){s.textContent='GPS qidirilmoqda';return;}const a=Math.round(fix.acc);s.textContent=`GPS ±${a} m`;e.className=a<=10?'ok':a<=25?'mid':'lo';}
+const onFix=p=>{const c=p.coords;fix={lat:c.latitude,lng:c.longitude,acc:c.accuracy,alt:c.altitude,t:Date.now()};const ll=[fix.lat,fix.lng];
+   if(!meM){meC=L.circle(ll,{radius:fix.acc,color:'#1f6feb',weight:1.5,fillOpacity:.12,interactive:false}).addTo(map);meM=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',iconSize:[20,20],html:'<div class="me"></div>'})}).addTo(map);}else{meM.setLatLng(ll);meC.setLatLng(ll).setRadius(fix.acc);}chip();};
 function gpsOn(){if(wid!==null)return;if(!navigator.geolocation){gErr='GPS yo\'q';return chip();}gErr='';
- wid=navigator.geolocation.watchPosition(p=>{const c=p.coords;fix={lat:c.latitude,lng:c.longitude,acc:c.accuracy,alt:c.altitude,t:Date.now()};const ll=[fix.lat,fix.lng];
-   if(!meM){meC=L.circle(ll,{radius:fix.acc,color:'#1f6feb',weight:1.5,fillOpacity:.12,interactive:false}).addTo(map);meM=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',iconSize:[20,20],html:'<div class="me"></div>'})}).addTo(map);}else{meM.setLatLng(ll);meC.setLatLng(ll).setRadius(fix.acc);}chip();},
+ wid=navigator.geolocation.watchPosition(onFix,
   e=>{if(e.code===1){gErr='GPS ruxsati yo\'q';gpsOff();toast('Joylashuvga ruxsat bering: brauzer yoki telefon sozlamalarida.',5000);}chip();},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});chip();}
 function gpsOff(){if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;chip();}
 let wasOn=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=wid!==null;gpsOff();}else if(wasOn)gpsOn();});setInterval(chip,5000);
 /* yangi va aniq o'lchovni kutadi: 12 m dan yaxshi bo'lsa darrov, bo'lmasa 12 soniyadagi eng yaxshisi */
-function waitFix(){gpsOn();return new Promise((ok,no)=>{const t0=Date.now();let best=null;const k=()=>{if(wid===null)return no(new Error(gErr||'GPS ishlamadi'));if(fix&&Date.now()-fix.t<6000){if(!best||fix.acc<=best.acc)best={...fix};if(best.acc<=12)return ok(best);}
+function waitFix(){gpsOn();return new Promise((ok,no)=>{const t0=Date.now();let best=null,q=0;/* qimirlamay turilsa kuzatuv jim qoladi, shuning uchun o'lchov har 3 soniyada alohida so'raladi */const k=()=>{if(wid!==null&&Date.now()-q>3000){q=Date.now();navigator.geolocation.getCurrentPosition(onFix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:10000});}if(wid===null)return no(new Error(gErr||'GPS ishlamadi'));if(fix&&Date.now()-fix.t<6000){if(!best||fix.acc<=best.acc)best={...fix};if(best.acc<=12)return ok(best);}
   const dt=Date.now()-t0;if(dt>12000&&best)return ok(best);if(dt>40000)return no(new Error('GPS signal topilmadi. Ochiq joyga chiqing yoki «Xaritadan» ni bosing.'));setTimeout(k,300);};k();});}
 const goMe=async()=>{try{const f=await waitFix();map.setView([f.lat,f.lng],Math.max(17,map.getZoom()));}catch(e){toast(e.message,4500);}};$('#loc').onclick=goMe;$('#gps').onclick=()=>{view('map');goMe();};
 
 /* ---------- nuqta qo'shish ---------- */
 let busy=false;
-async function add(o){const p={id:uid(),n:++S.seq,lat:+o.lat.toFixed(7),lng:+o.lng.toFixed(7),acc:o.acc==null?null:+o.acc.toFixed(1),alt:o.alt==null?null:+o.alt.toFixed(1),src:o.src,t:Date.now(),a:{},ph:[],dr:1};P.push(p);await put('points',p);await saveS();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});open(p);}
-$('#addG').onclick=async()=>{if(busy)return;busy=true;const b=$('#addG'),t=b.textContent;b.disabled=true;b.textContent='GPS aniqlanmoqda…';try{const f=await waitFix();map.setView([f.lat,f.lng],Math.max(17,map.getZoom()));await add({...f,src:'GPS'});}catch(e){toast(e.message,5000);}finally{busy=false;b.disabled=false;b.textContent=t;}};
-const cross=on=>{$('#cross').hidden=!on;$('#actM').hidden=!on;$('#act').hidden=on;};$('#addM').onclick=()=>{cross(true);if(map.getZoom()<15)toast('Aniqroq qo\'yish uchun xaritani yaqinlashtiring');};$('#mNo').onclick=()=>cross(false);
+async function add(o){const p={id:uid(),pj:J.id,n:++J.seq,lat:+o.lat.toFixed(7),lng:+o.lng.toFixed(7),acc:o.acc==null?null:+o.acc.toFixed(1),alt:o.alt==null?null:+o.alt.toFixed(1),src:o.src,t:Date.now(),a:{},ph:[],dr:1};P.push(p);await put('points',p);await saveJ();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});open(p);}
+const need=()=>{if(J)return true;view('prj');toast('Avval loyiha oching');return false;};
+$('#addG').onclick=async()=>{if(busy||!need())return;busy=true;const b=$('#addG'),t=b.textContent;b.disabled=true;b.textContent='GPS aniqlanmoqda…';try{const f=await waitFix();map.setView([f.lat,f.lng],Math.max(17,map.getZoom()));await add({...f,src:'GPS'});}catch(e){toast(e.message,5000);}finally{busy=false;b.disabled=false;b.textContent=t;}};
+const cross=on=>{$('#cross').hidden=!on;$('#actM').hidden=!on;$('#act').hidden=on;};$('#addM').onclick=()=>{if(!need())return;cross(true);if(map.getZoom()<15)toast('Aniqroq qo\'yish uchun xaritani yaqinlashtiring');};$('#mNo').onclick=()=>cross(false);
 $('#mOk').onclick=async()=>{const c=map.getCenter().wrap();cross(false);try{await add({lat:c.lat,lng:c.lng,src:'xarita'});}catch(e){toast('Saqlanmadi: '+e.message,5000);}};
 
 /* ---------- nuqta oynasi ---------- */
@@ -69,7 +72,7 @@ function open(p){back=document.activeElement;orig=p.dr?null:JSON.parse(JSON.stri
  $('#same').hidden=!p.dr||!live().length;$('#edB').hidden=!!p.dr;const D=$('#shD');D.textContent='Nuqtani o\'chirish';D.dataset.y='';$('#shB').hidden=false;$('.shC').scrollTop=0;$('#sh').focus();}
 const shut=()=>{$('#shB').hidden=true;cur=orig=null;freeU();$('#phs').innerHTML='';draw();list();if(back&&back.isConnected)back.focus();};
 async function rm(p){await tx(['points','photos'],'readwrite',t=>{t.objectStore('points').delete(p.id);p.ph.forEach(i=>t.objectStore('photos').delete(i));});P=P.filter(x=>x.id!==p.id);}
-async function cancel(){if(!cur)return;if(cur.dr){const has=cur.ph.length||Object.keys(cur.a).length,X=$('#shX');if(has&&!X.dataset.y){X.dataset.y=1;toast('Nuqta saqlanmadi. Tashlab yuborish uchun ✕ ni yana bosing.',3500);setTimeout(()=>X.dataset.y='',3500);return;}X.dataset.y='';if(cur.n===S.seq){S.seq--;saveS();}await rm(cur);}shut();}
+async function cancel(){if(!cur)return;if(cur.dr){const has=cur.ph.length||Object.keys(cur.a).length,X=$('#shX');if(has&&!X.dataset.y){X.dataset.y=1;toast('Nuqta saqlanmadi. Tashlab yuborish uchun ✕ ni yana bosing.',3500);setTimeout(()=>X.dataset.y='',3500);return;}X.dataset.y='';if(cur.n===J.seq){J.seq--;saveJ();}await rm(cur);}shut();}
 $('#shX').onclick=cancel;
 $('#shS').onclick=async()=>{const p=cur;if(!p)return;try{const q={...p,u:Date.now()};delete q.dr;await put('points',q);P=P.map(x=>x.id===q.id?q:x);toast(`Nuqta ${q.n} saqlandi`);shut();}catch(e){toast('Saqlanmadi: '+e.message,6000);}};
 $('#same').onclick=()=>{const l=live().sort((a,b)=>b.t-a.t)[0];if(!l)return;F.filter(f=>f.t==='list').forEach(f=>{if(l.a[f.id]!=null)cur.a[f.id]=l.a[f.id];});keep();form();};
@@ -95,9 +98,9 @@ $('#lst').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)open(P.fi
 
 /* ---------- yuklash ---------- */
 const slug=s=>String(s||'').replace(/['‘’ʻʼ`´]/g,'').replace(/[^\p{L}\p{N}-]+/gu,'_').replace(/^_+|_+$/g,'').slice(0,32);
-const base=()=>`${slug(S.prj)||'dalanuqta'}_${dD(Date.now())}`;
+const base=()=>`${slug(J.n)||'dalanuqta'}_${dD(Date.now())}`;
 async function info(){const n=live(),ph=n.reduce((a,p)=>a+p.ph.length,0),fr=fresh().length;let m='';try{const e=await navigator.storage.estimate();m=` · xotira ${(e.usage/1048576).toFixed(0)} MB`;}catch(e){}
- $('#outI').innerHTML=`<p class="nt"><b>${n.length} ta nuqta</b>, ${ph} ta rasm${m}${n.length?`<br>${fr?`${fr} tasi hali yuklab olinmagan`:'Hammasi yuklab olingan'}`:''}</p>`;['#oZip','#oKmz','#oShr','#wipe'].forEach(i=>$(i).disabled=!n.length);}
+ $('#outI').innerHTML=`<p class="nt"><b>${n.length} ta nuqta</b>, ${ph} ta rasm${m}${n.length?`<br>${fr?`${fr} tasi hali yuklab olinmagan`:'Hammasi yuklab olingan'}`:''}</p>`;['#oZip','#oKmz','#oShr'].forEach(i=>$(i).disabled=!n.length);$('#wipe').disabled=!J;$('#prj').disabled=!J;}
 /* jadval: doimiy ustunlar + foydalanuvchi ustunlari. d — SHP uchun 10 belgili nom */
 function cols(){const used=new Set(),dn=(s,k)=>{let b=s.toUpperCase().replace(/['‘’ʻʼ`´]/g,'').replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').replace(/^(\d)/,'U$1').slice(0,10)||('USTUN'+k);let q=b,i=1;while(used.has(q)){const x='_'+i++;q=b.slice(0,10-x.length)+x;}used.add(q);return q;};
  const f=cf(),C=[{n:'ID',v:p=>p.n,t:'N',l:8}];if(f)C.push({n:'KOD',v:p=>f.o.indexOf(p.a[f.id])+1,t:'N',l:4});C.forEach(c=>c.d=dn(c.n));
@@ -116,45 +119,49 @@ const PRJ='GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.
 const csv=(C,R)=>'\ufeff'+[C.map(c=>c.n),...R.map(p=>C.map(c=>{const v=c.v(p);return c.t==='C'&&/^[=+\-@\t]/.test(v)?"'"+v:v??'';}))].map(r=>r.map(v=>/[",\n;]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\r\n');
 const gj=(C,R)=>JSON.stringify({type:'FeatureCollection',features:R.map(p=>({type:'Feature',properties:Object.fromEntries([['name',`${p.n}. ${(cf()&&p.a[cf().id])||''}`.trim()],...C.map(c=>[c.n,c.v(p)])]),geometry:{type:'Point',coordinates:[p.lng,p.lat]}}))});
 async function zipB(say){const R=await rows(),C=cols(),z=new JSZip(),b=base(),f=cf(),s=shp(R),D=z.folder(b);D.file(b+'.shp',s.shp);D.file(b+'.shx',s.shx);D.file(b+'.dbf',dbf(C,R));D.file(b+'.prj',PRJ);D.file(b+'.cpg','UTF-8');D.file(b+'.csv',csv(C,R));D.file(b+'.geojson',gj(C,R));R.forEach(p=>p.bl.forEach((x,i)=>D.file('rasmlar/'+p.fn[i],x)));
- D.file('INFO.txt',[`DalaNuqta`,`Ish: ${S.prj||'—'}`,`Nuqtalar: ${R.length}, rasmlar: ${R.reduce((a,p)=>a+p.fn.length,0)}`,'Koordinata tizimi: WGS 84 (EPSG:4326)','',"SHP'da ustun nomi 10 belgidan oshmaydi:",...C.map(c=>`  ${c.d} = ${c.n}`),...(f?['',`KOD — «${f.n}» raqami (0 = yozilmagan):`,...f.o.map((o,i)=>`  ${i+1} = ${o}`)]:[]),'',"ANIQLIK_M — telefon GPS'i bergan taxminiy xato, metr. Xaritadan qo'yilgan nuqtada bo'sh.",`Yaratilgan: ${dD(Date.now())} ${dT(Date.now())}`].join('\r\n'));
+ D.file('INFO.txt',[`DalaNuqta`,`Loyiha: ${J.n}`,`Nuqtalar: ${R.length}, rasmlar: ${R.reduce((a,p)=>a+p.fn.length,0)}`,'Koordinata tizimi: WGS 84 (EPSG:4326)','',"SHP'da ustun nomi 10 belgidan oshmaydi:",...C.map(c=>`  ${c.d} = ${c.n}`),...(f?['',`KOD — «${f.n}» raqami (0 = yozilmagan):`,...f.o.map((o,i)=>`  ${i+1} = ${o}`)]:[]),'',"ANIQLIK_M — telefon GPS'i bergan taxminiy xato, metr. Xaritadan qo'yilgan nuqtada bo'sh.",`Yaratilgan: ${dD(Date.now())} ${dT(Date.now())}`].join('\r\n'));
  return{name:b+'.zip',blob:await z.generateAsync({type:'blob',compression:'STORE'},m=>say(`Yig'ilmoqda… ${Math.round(m.percent)}%`))};}
 async function kmzB(say){const R=await rows(),C=cols().filter(c=>!['ID','KOD','RASM','RASM_SONI'].includes(c.n)),z=new JSZip(),hx=h=>'ff'+h.slice(5,7)+h.slice(3,5)+h.slice(1,3);
- z.file('doc.kml','<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+esc(S.prj||'DalaNuqta')+'</name>'+R.map(p=>`<Placemark><name>${esc(p.n+'. '+((cf()&&p.a[cf().id])||''))}</name><Style><IconStyle><color>${hx(col(p))}</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style><description><![CDATA[${('<table>'+C.map(c=>{const v=c.v(p);return v===''||v==null?'':`<tr><td><b>${esc(c.n)}</b></td><td>${esc(v)}</td></tr>`;}).join('')+'</table>'+p.fn.map(f=>`<img src="rasmlar/${f}" width="400"><br>`).join('')).replace(/\]\]>/g,']] >')}]]></description><Point><coordinates>${p.lng},${p.lat}</coordinates></Point></Placemark>`).join('')+'</Document></kml>');
+ z.file('doc.kml','<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+esc(J.n)+'</name>'+R.map(p=>`<Placemark><name>${esc(p.n+'. '+((cf()&&p.a[cf().id])||''))}</name><Style><IconStyle><color>${hx(col(p))}</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style><description><![CDATA[${('<table>'+C.map(c=>{const v=c.v(p);return v===''||v==null?'':`<tr><td><b>${esc(c.n)}</b></td><td>${esc(v)}</td></tr>`;}).join('')+'</table>'+p.fn.map(f=>`<img src="rasmlar/${f}" width="400"><br>`).join('')).replace(/\]\]>/g,']] >')}]]></description><Point><coordinates>${p.lng},${p.lat}</coordinates></Point></Placemark>`).join('')+'</Document></kml>');
  R.forEach(p=>p.bl.forEach((x,i)=>z.file('rasmlar/'+p.fn[i],x)));return{name:base()+'.kmz',blob:await z.generateAsync({type:'blob',compression:'STORE',mimeType:'application/vnd.google-earth.kmz'},m=>say(`Yig'ilmoqda… ${Math.round(m.percent)}%`))};}
-async function run(b,fn,after){const st=$('#outS'),B=['#oZip','#oKmz','#oShr'];B.forEach(i=>$(i).disabled=true);const t0=Date.now();try{const r=await fn(t=>st.textContent=t);await after(r);st.textContent=`Tayyor: ${r.name}, ${r.blob.size<104858?'0,1 MB dan kichik':(r.blob.size/1048576).toFixed(1)+' MB'}`;if(b){S.exp=t0;await saveS();}}catch(e){st.textContent=e.name==='AbortError'?'':'Bo\'lmadi: '+e.message;}finally{draw();info();}}
+async function run(b,fn,after){const st=$('#outS'),B=['#oZip','#oKmz','#oShr'];B.forEach(i=>$(i).disabled=true);const t0=Date.now();try{const r=await fn(t=>st.textContent=t);await after(r);st.textContent=`Tayyor: ${r.name}, ${r.blob.size<104858?'0,1 MB dan kichik':(r.blob.size/1048576).toFixed(1)+' MB'}`;if(b){J.exp=t0;await saveJ();}}catch(e){st.textContent=e.name==='AbortError'?'':'Bo\'lmadi: '+e.message;}finally{draw();info();}}
 const dl=r=>{const a=document.createElement('a'),u=URL.createObjectURL(r.blob);a.href=u;a.download=r.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);};
 $('#oZip').onclick=()=>run(true,zipB,dl);$('#oKmz').onclick=()=>run(false,kmzB,dl);
 try{if(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(4)],'a.zip',{type:'application/zip'})]})){$('#oShr').hidden=false;$('#oShr').onclick=()=>run(true,zipB,r=>navigator.share({files:[new File([r.blob],r.name,{type:'application/zip'})],title:r.name}));}}catch(e){}
-$('#prj').oninput=e=>{S.prj=e.target.value.trim();saveS();$('#ttl').textContent=S.prj||'DalaNuqta';};
-$('#wipe').onclick=async e=>{const b=e.currentTarget,k=+b.dataset.y||0,fr=fresh().length;if(!k){b.dataset.y=1;b.textContent=fr?`${fr} ta nuqta yuklab olinmagan! Baribir o'chirilsinmi?`:'Rostdan hammasi o\'chirilsinmi? Yana bosing';setTimeout(()=>{b.dataset.y='';b.textContent='Hammasini o\'chirish';},6000);return;}
- b.dataset.y='';b.textContent='Hammasini o\'chirish';await tx(['points','photos'],'readwrite',t=>{t.objectStore('points').clear();t.objectStore('photos').clear();});P=[];S.seq=0;S.exp=0;S.prj='';$('#prj').value='';await saveS();draw();list();toast('Yangi ish boshlandi');};
+$('#prj').onchange=e=>{const v=e.target.value.trim();if(!J||!v){e.target.value=J?J.n:'';return;}J.n=v;saveJ();title();};
+$('#wipe').onclick=async e=>{const b=e.currentTarget,fr=fresh().length,T='Loyihani o\'chirish';if(!b.dataset.y){b.dataset.y=1;b.textContent=fr?`${fr} ta nuqta yuklab olinmagan! Baribir o'chirilsinmi?`:'Loyiha va nuqtalari o\'chirilsinmi? Yana bosing';setTimeout(()=>{b.dataset.y='';b.textContent=T;},6000);return;}
+ b.dataset.y='';b.textContent=T;const id=J.id,nm=J.n;await tx(['points','photos','projects'],'readwrite',t=>{P.forEach(p=>{t.objectStore('points').delete(p.id);p.ph.forEach(i=>t.objectStore('photos').delete(i));});t.objectStore('projects').delete(id);});Js=Js.filter(x=>x.id!==id);await go(Js[0]||null);view('prj');toast(`«${nm}» o'chirildi`);};
+
+/* ---------- loyihalar ---------- */
+const mkJ=(n,o={})=>({id:uid(),n,t:Date.now(),seq:0,exp:0,F:JSON.parse(JSON.stringify(F||DEF)),...o});
+async function go(j){J=j;F=j?j.F:JSON.parse(JSON.stringify(F||DEF));S.cur=j?j.id:'';P=j?(await all('points')).filter(p=>p.pj===j.id):[];await saveS();cross(false);$('#prj').value=j?j.n:'';$('#outS').textContent='';flds();draw();list();}
+const fit=()=>{const l=live();if(l.length)map.fitBounds(L.latLngBounds(l.map(p=>[p.lat,p.lng])),{padding:[50,50],maxZoom:17});};
+async function plist(){const A=(await all('points')).filter(p=>!p.dr);$('#pls').innerHTML=[...Js].sort((a,b)=>b.t-a.t).map(j=>{const q=A.filter(p=>p.pj===j.id),f=q.filter(p=>(p.u||p.t)>j.exp).length;return`<li><button type="button" data-id="${j.id}"${j===J?' aria-current="true"':''}><div><b>${esc(j.n)}</b><small>${q.length} ta nuqta · ${dD(j.t)}${f?` · ${f} tasi yuklab olinmagan`:''}</small></div>${j===J?'<em>Ochiq</em>':''}</button></li>`;}).join('');$('#pN').hidden=!!Js.length;}
+$('#pls').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(busy)return toast('GPS aniqlanmoqda, biroz kuting');const j=Js.find(x=>x.id===b.dataset.id);if(j!==J)await go(j);view('map');fit();};
+$('#pNew').onsubmit=async e=>{e.preventDefault();if(busy)return toast('GPS aniqlanmoqda, biroz kuting');const i=$('#pNm'),n=i.value.trim();if(!n){i.focus();return toast('Loyiha nomini yozing');}if(Js.some(j=>j.n.toLowerCase()===n.toLowerCase()))return toast('Bunday nomli loyiha bor');const j=mkJ(n);try{await put('projects',j);}catch(x){return toast('Saqlanmadi: '+x.message,5000);}Js.push(j);i.value='';i.blur();await go(j);view('map');toast(`«${n}» ochildi. Nuqtalar shu loyihaga yig'iladi.`,3500);};
+$('#ttB').onclick=()=>view('prj');
 
 /* ---------- ustunlar ---------- */
-const saveF=()=>put('kv',F,'f').catch(e=>toast('Saqlanmadi: '+e.message));
+const saveF=()=>saveJ();
 function flds(){const h=$('#flds');h.innerHTML='';F.forEach((f,k)=>{const d=document.createElement('div');d.className='fd';d.innerHTML=`<label for="n${f.id}">Nomi</label><input id="n${f.id}" type="text" maxlength="30"><label for="t${f.id}">Turi</label><select id="t${f.id}"><option value="list">Ro'yxatdan tanlash</option><option value="text">Matn</option><option value="num">Son</option></select><div class="o"><label for="o${f.id}">Variantlar (har biri yangi qatorda)</label><textarea id="o${f.id}" rows="5"></textarea></div><button type="button" class="wide bad">Ustunni o'chirish</button>`;
   const[n,t,o,x]=[d.querySelector('input'),d.querySelector('select'),d.querySelector('textarea'),d.querySelector('button')],od=d.querySelector('.o');n.value=f.n;t.value=f.t;o.value=(f.o||[]).join('\n');od.hidden=f.t!=='list';
   n.onchange=()=>{const v=n.value.trim();if(!v){n.value=f.n;return;}f.n=v;saveF();};t.onchange=()=>{f.t=t.value;if(f.t==='list'&&!f.o)f.o=[];od.hidden=f.t!=='list';saveF();draw();list();};
   o.onchange=()=>{f.o=[...new Set(o.value.split('\n').map(s=>s.trim()).filter(Boolean))];o.value=f.o.join('\n');saveF();draw();list();};
   x.onclick=()=>{const c=P.filter(p=>p.a[f.id]!=null).length;if(!x.dataset.y){x.dataset.y=1;x.textContent=c?`${c} ta nuqtada yozilgan. Rostdan o'chirilsinmi?`:'Yana bosing: o\'chiriladi';return;}F.splice(k,1);saveF();flds();draw();list();};h.append(d);});}
-$('#fAdd').onclick=()=>{F.push({id:'u'+uid(),n:'Yangi ustun',t:'text'});saveF();flds();const i=$('#flds .fd:last-child input');i.focus();i.select();};
-
-/* ---------- internetsiz xarita ---------- */
-let offR=false;$('#off').onclick=async()=>{const st=$('#offS'),b=$('#off');if(offR){offR=false;return;}if(!('caches' in window))return st.textContent='Bu brauzer xaritani saqlay olmaydi.';
- const bb=map.getBounds(),z0=Math.max(10,Math.floor(map.getZoom())-2),L0=[];const tx0=(l,z)=>Math.floor((l+180)/360*2**z),ty=(a,z)=>{const r=a*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);};let zM=0;
- for(let z=z0;z<=18;z++){const x0=tx0(bb.getWest(),z),x1=tx0(bb.getEast(),z),y0=ty(bb.getNorth(),z),y1=ty(bb.getSouth(),z);if(L0.length+(x1-x0+1)*(y1-y0+1)>1500)break;zM=z;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)L0.push([z,x,y]);}
- if(zM<16)return st.textContent='Hudud juda katta. Xaritani yaqinlashtirib (bitta qishloq atrofi), qayta bosing.';
- offR=true;b.textContent='To\'xtatish';const c=await caches.open('dalanuqta-xarita');let n=0,er=0,i=0;const w=async()=>{while(offR&&i<L0.length){const[z,x,y]=L0[i++],u=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;try{if(!await c.match(u)){const r=await fetch(u);if(r.ok)await c.put(u,r);else er++;}}catch(e){er++;}st.textContent=`Saqlanmoqda: ${++n}/${L0.length}`;}};await Promise.all([w(),w(),w(),w()]);
- st.textContent=er>L0.length/2?'Saqlanmadi. Internetni tekshiring.':offR?`Tayyor: zoom ${zM} gacha saqlandi${er?`, ${er} ta bo'lak olinmadi`:''}. Internetsiz sun'iy yo'ldosh surati ko'rinadi.`:'To\'xtatildi.';offR=false;b.textContent='Ekrandagi hududni saqlash';};
+$('#fAdd').onclick=()=>{if(!need())return;F.push({id:'u'+uid(),n:'Yangi ustun',t:'text'});saveF();flds();const i=$('#flds .fd:last-child input');i.focus();i.select();};
 
 /* ---------- bo'limlar, o'rnatish, ishga tushirish ---------- */
-function view(v){$$('main>section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(v==='map')setTimeout(()=>map.invalidateSize(),0);if(v==='out')info();}
+function view(v){$$('main>section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(v==='map')setTimeout(()=>map.invalidateSize(),0);if(v==='out')info();if(v==='prj')plist();}
 $$('#nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#big').hidden)$('#big').hidden=true;else if(cur)cancel();});
 let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ins').hidden=false;$('#insT').hidden=true;});$('#ins').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#ins').hidden=true;$('#insT').hidden=false;};
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#insB').hidden=true;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-(async()=>{try{S={...S,...(await get('kv','s'))};F=(await get('kv','f'))||DEF;P=await all('points');}catch(e){F=DEF;toast('Brauzer xotirasi ochilmadi. Maxfiy (inkognito) oynada bo\'lsangiz, oddiy oynada oching.',9000);}
- setBase(BASE[S.base]?S.base:'esri');if(S.view)map.setView([S.view[0],S.view[1]],S.view[2]);$('#prj').value=S.prj;flds();draw();list();chip();
+(async()=>{try{const o=(await get('kv','s'))||{};S={cur:o.cur||'',base:o.base||'esri',view:o.view||null};Js=await all('projects');const A=await all('points'),old=A.filter(p=>!p.pj);
+  /* 1-versiyadan o'tish: loyihasiz nuqtalar bitta loyihaga yig'iladi */
+  if(old.length||(!Js.length&&o.prj)){const j=mkJ(o.prj||'Birinchi loyiha',{F:(await get('kv','f'))||DEF,seq:Math.max(o.seq||0,...old.map(p=>p.n)),exp:o.exp||0});await tx(['points','projects'],'readwrite',t=>{t.objectStore('projects').put(j);old.forEach(p=>t.objectStore('points').put({...p,pj:j.id}));});Js.push(j);S.cur=j.id;}
+  const d=(await all('points')).find(p=>p.dr);if(d)S.cur=d.pj;F=DEF;await go(Js.find(j=>j.id===S.cur)||Js[0]||null);}catch(e){F=F||DEF;toast('Brauzer xotirasi ochilmadi. Maxfiy (inkognito) oynada bo\'lsangiz, oddiy oynada oching.',9000);}
+ setBase(BASE[S.base]?S.base:'esri');if(S.view)map.setView([S.view[0],S.view[1]],S.view[2]);chip();if(!J)view('prj');
  try{const g=await navigator.permissions.query({name:'geolocation'});if(g.state==='granted')gpsOn();}catch(e){}
  const d=P.find(p=>p.dr);if(d){open(d);toast('Tugallanmagan nuqta ochildi',3500);}})();
 })();

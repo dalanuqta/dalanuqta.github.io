@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top"><b id="ttl">DalaNuqta</b><button id="gps" type="button" aria-label="Mening joyim"><i></i><span>GPS o'chiq</span></button></header>
+<header id="top"><button id="ttB" type="button" aria-label="Loyihalar"><b id="ttl">DalaNuqta</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button id="gps" type="button" aria-label="Mening joyim"><i></i><span>GPS o'chiq</span></button></header>
 <main>
  <section id="v-map" class="on">
   <div id="map"></div>
@@ -26,20 +26,22 @@
   <div id="act"><button id="addG" class="pri" type="button">Turgan joyimga nuqta</button><button id="addM" type="button">Xaritadan</button></div>
   <div id="actM" hidden><button id="mOk" class="pri" type="button">Shu yerga qo'yish</button><button id="mNo" type="button">Bekor qilish</button></div>
  </section>
+ <section id="v-prj"><div class="in"><h1>Loyihalar</h1><p class="nt" id="pN" hidden>Avval loyiha oching. Barcha nuqta, atribut va rasmlar shu loyihaga yig'iladi.</p>
+  <form id="pNew"><label for="pNm">Yangi loyiha nomi</label><input id="pNm" type="text" maxlength="40" placeholder="Masalan: Andijon bug'doy" autocomplete="off"><button class="pri wide" type="submit">Loyiha ochish</button></form>
+  <ul id="pls"></ul></div></section>
  <section id="v-list"><div class="in"><h1>Nuqtalar</h1><div id="sum"></div><ul id="lst"></ul></div></section>
  <section id="v-out"><div class="in"><h1>Yuklash</h1><div id="outI"></div>
-  <label for="prj">Ish nomi (fayl nomida turadi)</label><input id="prj" type="text" maxlength="40" placeholder="Masalan: Andijon bug'doy" autocomplete="off">
+  <label for="prj">Loyiha nomi (fayl nomida turadi)</label><input id="prj" type="text" maxlength="40" placeholder="Masalan: Andijon bug'doy" autocomplete="off">
   <button id="oZip" class="pri wide" type="button">ZIP yuklash: SHP, CSV, GeoJSON, rasmlar</button>
   <button id="oKmz" class="wide" type="button">Google Earth uchun KMZ</button>
   <button id="oShr" class="wide" type="button" hidden>Faylni yuborish</button>
   <p id="outS" role="status"></p>
   <p class="nt">Nuqta va rasmlar faqat shu telefonda turadi, serverga ketmaydi. Har kuni ish oxirida ZIP'ni yuklab oling: brauzer xotirasi tozalansa, ma'lumot tiklanmaydi.</p>
-  <h2>Yangi ish</h2><p class="nt">Hamma nuqta va rasmni o'chirib, noldan boshlaydi. Ustunlar qoladi.</p><button id="wipe" class="wide bad" type="button">Hammasini o'chirish</button></div></section>
+  <h2>Loyihani o'chirish</h2><p class="nt">Shu loyihaning hamma nuqta va rasmi telefondan o'chadi. Boshqa loyihalarga tegmaydi.</p><button id="wipe" class="wide bad" type="button">Loyihani o'chirish</button></div></section>
  <section id="v-set"><div class="in"><h1>Sozlash</h1>
-  <h2>Ustunlar</h2><p class="nt">Har bir nuqtada shu savollar chiqadi. Birinchi ro'yxatli ustun xaritada rangni belgilaydi.</p><div id="flds"></div>
+  <h2>Ustunlar</h2><p class="nt">Ochiq loyihaning har bir nuqtasida shu savollar chiqadi. Yangi loyiha ustunlarni ochiq loyihadan oladi. Birinchi ro'yxatli ustun xaritada rangni belgilaydi.</p><div id="flds"></div>
   <button id="fAdd" class="wide" type="button">Ustun qo'shish</button>
-  <h2>Internetsiz xarita</h2><p class="nt">Xarita bo'limida kerakli hududni ekranga keltiring, keyin shu tugmani bosing. Ko'rilgan joylar ham o'zi saqlanib boradi.</p>
-  <button id="off" class="wide" type="button">Ekrandagi hududni saqlash</button><p id="offS" role="status"></p>
+  <h2>Internetsiz xarita</h2><p class="nt">Oddiy xaritada (OpenStreetMap) ko'rilgan joylar o'zi saqlanib boradi. Sun'iy yo'ldosh surati internet bilan ko'rinadi. GPS va nuqta qo'yish internetsiz ham ishlaydi.</p>
   <div id="insB"><h2>Telefonga o'rnatish</h2><p class="nt" id="insT">Android: brauzer menyusi ⋮ → «Bosh ekranga qo'shish». iPhone: Safari'da ulashish belgisi → «На экран Домой».</p><button id="ins" class="wide pri" type="button" hidden>Telefonga o'rnatish</button></div>
   <h2>Ilova haqida</h2><p class="nt">DalaNuqta, muallif Mamajonov Umidjon. Bepul, o'qish va ilmiy tadqiqot uchun. Xarita: Esri World Imagery (Esri, Maxar, Earthstar Geographics), © OpenStreetMap contributors. Muallif: <a href="https://t.me/MamajonovUmidjon" target="_blank" rel="noopener">Telegram</a></p></div></section>
 </main>

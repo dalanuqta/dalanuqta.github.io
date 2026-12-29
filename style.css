@@ -11,6 +11,7 @@ button:focus-visible,input:focus-visible+label,.btn:focus-visible,textarea:focus
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + var(--st)) 14px 6px;background:#163d7d;color:#fff}
 #ttl{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ttB{background:none;border:0;color:#fff;padding:4px 0;min-height:44px;gap:4px;overflow:hidden}#ttB svg{width:20px;height:20px}#ttB:focus-visible{outline-color:#fff;outline-offset:-3px}
 #gps{min-height:44px;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:15px;padding:4px 14px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 #gps i{width:11px;height:11px;border-radius:50%;background:#9aa6bf}#gps.ok i{background:#5fe08c}#gps.mid i{background:#ffd24d}#gps.lo i{background:#ff8a75}
 main{flex:1;position:relative;min-height:0}
@@ -51,6 +52,7 @@ input[type=text],textarea,select{width:100%;font-size:17px;min-height:52px;paddi
 #big{position:fixed;inset:0;z-index:60;background:#0a1020;display:flex;flex-direction:column;padding:calc(10px + var(--st)) 12px calc(12px + var(--sb))}#big img{flex:1;min-height:0;object-fit:contain;width:100%}
 .fd{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:4px 14px 14px;margin-top:12px}.fd .two{align-items:end}.fd label{margin-top:12px}
 #toast{position:fixed;left:50%;top:calc(68px + var(--st));transform:translateX(-50%);z-index:70;background:#121a2e;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;max-width:88vw;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
-#outS,#offS{font-weight:600;min-height:24px;margin:10px 0 0}
+#pls{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}#pls button{width:100%;justify-content:space-between;text-align:left;font-weight:400;padding:12px 16px}#pls b{display:block;font-size:17px;overflow-wrap:anywhere}#pls small{display:block;color:var(--mut);font-size:14.5px}#pls [aria-current]{border-color:var(--acc);background:var(--accs)}#pls em{font-style:normal;font-weight:700;color:var(--acc);flex:none}
+#outS{font-weight:600;min-height:24px;margin:10px 0 0}
 @media(min-width:900px){#shB{align-items:center}#sh{border-radius:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
