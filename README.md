@@ -8,6 +8,7 @@ Dalada namuna nuqtalarini yig'adigan, telefonga o'rnatiladigan bepul ilova: GPS,
 | Fayl | Vazifasi |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Ilova |
+| `qatlam.js`, `qatlam/` | Hammaga ko'rinadigan bug'doy qatlami (Farg'ona, 2026-yil dekabr, model natijasi) |
 | `bulut.js` | Firebase bilan aloqa |
 | `firestore.rules` | Baza ruxsatlari (Firebase konsoliga qo'lda qo'yiladi) |
 | `sw.js` | Internetsiz ishlash |

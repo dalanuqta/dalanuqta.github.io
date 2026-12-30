@@ -30,7 +30,10 @@ const map=L.map('map',{zoomControl:false,attributionControl:true,maxZoom:20}).se
 const BASE={esri:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20,crossOrigin:true,attribution:'Esri, Maxar, Earthstar Geographics'}),osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:20,crossOrigin:true,attribution:'© OpenStreetMap contributors'})};
 if(matchMedia('(min-width:900px)').matches)L.control.zoom({position:'topleft'}).addTo(map);
 const LG=L.layerGroup().addTo(map);let meM,meC;
-const setBase=k=>{S.base=k;Object.values(BASE).forEach(l=>map.removeLayer(l));BASE[k].addTo(map);};
+const setBase=k=>{S.base=k;Object.values(BASE).forEach(l=>map.removeLayer(l));BASE[k].addTo(map);QT.base(k);};
+/* tayyor qatlam: hammaga ko'rinadi, tugma bilan yoqib-o'chiriladi (qatlam.js) */
+const QT=Qatlam(map,()=>!$('#cross').hidden),qtOn=async v=>{$('#qt').setAttribute('aria-pressed',v);try{await QT.set(v);return true;}catch(e){$('#qt').setAttribute('aria-pressed',false);return false;}};
+$('#qt').onclick=async()=>{S.qt=$('#qt').getAttribute('aria-pressed')!=='true';saveS();const ok=await qtOn(S.qt);if(!S.qt)return toast('Bug\'doy qatlami o\'chirildi');if(!ok)return toast('Qatlam yuklanmadi. Internetni tekshiring.',4000);if(!QT.near())QT.go();toast(map.getZoom()<12?'Konturlarni ko\'rish uchun yaqinlashtiring':'Konturni bosing: gektari chiqadi',3500);};
 $('#lay').onclick=()=>{setBase(S.base==='esri'?'osm':'esri');saveS();toast(S.base==='esri'?'Sun\'iy yo\'ldosh surati':'Oddiy xarita');};
 map.on('moveend',()=>{const c=map.getCenter();S.view=[+c.lat.toFixed(6),+c.lng.toFixed(6),map.getZoom()];saveS();});
 function draw(){LG.clearLayers();live().forEach(p=>{const s=28;L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',iconSize:[s,s],html:`<div class="pt" style="width:${s}px;height:${s}px;background:${col(p)}">${p.n}</div>`}),keyboard:true,title:'Nuqta '+p.n}).on('click',()=>open(p)).addTo(LG);});
@@ -213,11 +216,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#big')
 let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ins').hidden=false;$('#insT').hidden=true;});$('#ins').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#ins').hidden=true;$('#insT').hidden=false;};
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#insB').hidden=true;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-(async()=>{try{const o=(await get('kv','s'))||{};S={cur:o.cur||'',base:o.base||'esri',view:o.view||null,me:o.me||null,inv:o.inv||''};Js=await all('projects');const A=await all('points'),old=A.filter(p=>!p.pj);
+(async()=>{try{const o=(await get('kv','s'))||{};S={cur:o.cur||'',base:o.base||'esri',view:o.view||null,me:o.me||null,inv:o.inv||'',qt:o.qt};Js=await all('projects');const A=await all('points'),old=A.filter(p=>!p.pj);
   /* 1-versiyadan o'tish: loyihasiz nuqtalar bitta loyihaga yig'iladi */
   if(old.length||(!Js.length&&o.prj)){const j=mkJ(o.prj||'Birinchi loyiha',{F:(await get('kv','f'))||DEF,seq:Math.max(o.seq||0,...old.map(p=>p.n)),exp:o.exp||0});await tx(['points','projects'],'readwrite',t=>{t.objectStore('projects').put(j);old.forEach(p=>t.objectStore('points').put({...p,pj:j.id}));});Js.push(j);S.cur=j.id;}
   const d=(await all('points')).find(p=>p.dr);if(d)S.cur=d.pj;F=DEF;await go(Js.find(j=>j.id===S.cur)||Js[0]||null);}catch(e){F=F||DEF;toast('Brauzer xotirasi ochilmadi. Maxfiy (inkognito) oynada bo\'lsangiz, oddiy oynada oching.',9000);}
- setBase(BASE[S.base]?S.base:'esri');if(S.view)map.setView([S.view[0],S.view[1]],S.view[2]);chip();if(!J)view('prj');
+ setBase(BASE[S.base]?S.base:'esri');if(S.view)map.setView([S.view[0],S.view[1]],S.view[2]);qtOn(S.qt!==false);chip();if(!J)view('prj');
  try{const g=await navigator.permissions.query({name:'geolocation'});if(g.state==='granted')gpsOn();}catch(e){}
  const h=/^#q=([a-z0-9]+\.[a-z0-9]+)$/i.exec(location.hash);if(h){S.inv=h[1];history.replaceState(null,'',location.pathname);await saveS();}
  if(navigator.onLine||S.me)Bulut.load(onUser).then(()=>{if(S.inv&&!S.me)joinK(S.inv);}).catch(()=>{});if(S.inv)view('prj');
