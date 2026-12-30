@@ -74,3 +74,5 @@ details{border-top:1.5px solid var(--ln);margin-top:0}#nwD{margin-top:24px}#del{
 @media(min-width:900px){#shB{align-items:center}#sh{border-radius:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:385px){.ch.g3 button{font-size:13.5px;padding-left:15px;padding-right:1px}.ch.g3 .d{width:10px}}
+
+#side #qt[aria-pressed=true]{background:#ffe840;border-color:#121a2e;color:#121a2e}.leaflet-popup-content{font-size:15px;line-height:1.4}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}

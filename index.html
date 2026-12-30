@@ -20,7 +20,8 @@
  <section id="v-map" class="on">
   <div id="map"></div>
   <div id="cross" hidden aria-hidden="true"></div>
-  <div id="side"><button id="addM" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><path d="M12 7v6M9 10h6"/></svg>Xaritadan</button>
+  <div id="side"><button id="qt" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8"/><path d="M12 8c-2-1.5-2-4 0-6 2 2 2 4.5 0 6Z"/><path d="M12 14c-3 0-4.5-1.5-4.5-4.5C10.5 9.5 12 11 12 14ZM12 14c3 0 4.5-1.5 4.5-4.5C13.500 9.5 12 11 12 14Z"/></svg>Bug'doy</button>
+   <button id="addM" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><path d="M12 7v6M9 10h6"/></svg>Xaritadan</button>
    <button id="lay" type="button" aria-label="Xarita turini almashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
    <button id="loc" type="button" aria-label="Mening joyimga o'tish"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
   <div id="warn" hidden></div>
@@ -45,6 +46,7 @@
   <div id="aOk" hidden><div><b id="aN"></b><small>Google hisobingiz</small></div><button id="aOut" type="button">Chiqish</button></div>
   <h2>Ustunlar</h2><p class="nt">Ochiq loyihaning har bir nuqtasida shu savollar chiqadi. Yangi loyiha ustunlarni ochiq loyihadan oladi. Birinchi ro'yxatli ustun xaritada rangni belgilaydi.</p><p class="nt" id="fRo" hidden><b>Ustunlarni faqat loyiha egasi o'zgartiradi.</b></p><div id="flds"></div>
   <button id="fAdd" class="wide" type="button">Ustun qo'shish</button>
+  <h2>Bug'doy qatlami</h2><p class="nt">Xaritadagi sariq konturlar: Farg'ona viloyatida 2026-yil dekabrda ko'karib turgan kuzgi ekinlar, taxminan 74 ming gektar. Ularni sun'iy yo'ldosh suratlaridan (Sentinel-2, Landsat) model topgan, dalada tekshirilmagan. Arpa ham kirishi mumkin, kech ko'kargan bug'doy esa yo'q. Rasmiy ma'lumot emas.</p>
   <h2>Internetsiz xarita</h2><p class="nt">Oddiy xaritada (OpenStreetMap) ko'rilgan joylar o'zi saqlanib boradi. Sun'iy yo'ldosh surati internet bilan ko'rinadi. GPS va nuqta qo'yish internetsiz ham ishlaydi.</p>
   <div id="insB"><h2>Telefonga o'rnatish</h2><p class="nt" id="insT">Android: brauzer menyusi ⋮ → «Bosh ekranga qo'shish». iPhone: Safari'da ulashish belgisi → «На экран Домой».</p><button id="ins" class="wide pri" type="button" hidden>Telefonga o'rnatish</button></div>
   <h2>Ilova haqida</h2><p class="nt">DalaNuqta, muallif Mamajonov Umidjon. Bepul, o'qish va ilmiy tadqiqot uchun. Xarita: Esri World Imagery (Esri, Maxar, Earthstar Geographics), © OpenStreetMap contributors. Muallif: <a href="https://t.me/MamajonovUmidjon" target="_blank" rel="noopener">Telegram</a></p></div></section>
@@ -59,6 +61,6 @@
  <div class="shB"><button id="shS" class="pri wide" type="button">Saqlash</button></div></div></div>
 <div id="big" hidden><img alt="Nuqta rasmi"><div class="two"><button id="bigD" class="bad" type="button">Rasmni o'chirish</button><button id="bigX" type="button">Yopish</button></div></div>
 <div id="toast" role="status"></div>
-<script src="libs/leaflet.js"></script><script src="libs/jszip.min.js"></script><script src="bulut.js"></script><script src="app.js"></script>
+<script src="libs/leaflet.js"></script><script src="libs/jszip.min.js"></script><script src="qatlam.js"></script><script src="bulut.js"></script><script src="app.js"></script>
 </body>
 </html>
