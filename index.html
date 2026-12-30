@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>DalaNuqta — dalada nuqta va rasm yig'ish</title>
 <meta name="description" content="Dalada namuna nuqtalarini yig'ish: GPS, atribut, rasm. Internetsiz ishlaydi, SHP, CSV, GeoJSON va KMZ yuklaydi. Bepul.">
 <link rel="canonical" href="https://dalanuqta.github.io/">
@@ -15,45 +15,45 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top"><button id="ttB" type="button" aria-label="Loyihalar"><b id="ttl">DalaNuqta</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button id="gps" type="button" aria-label="Mening joyim"><i></i><span>GPS o'chiq</span></button></header>
+<header id="top"><button id="ttB" type="button" aria-label="Loyihalar"><span><b id="ttl">DalaNuqta</b><small id="tts"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button id="gps" type="button" aria-label="Mening joyim"><i></i><span>GPS o'chiq</span></button></header>
 <main>
  <section id="v-map" class="on">
   <div id="map"></div>
   <div id="cross" hidden aria-hidden="true"></div>
-  <button id="lay" class="mb" type="button" aria-label="Xarita turini almashtirish"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
-  <button id="loc" class="mb" type="button" aria-label="Mening joyimga o'tish"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <div id="side"><button id="addM" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><path d="M12 7v6M9 10h6"/></svg>Xaritadan</button>
+   <button id="lay" type="button" aria-label="Xarita turini almashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+   <button id="loc" type="button" aria-label="Mening joyimga o'tish"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
   <div id="warn" hidden></div>
-  <div id="act"><button id="addG" class="pri" type="button">Turgan joyimga nuqta</button><button id="addM" type="button">Xaritadan</button></div>
+  <p id="hint" hidden>Dalada turib sariq tugmani bosing: nuqta turgan joyingizga qo'yiladi.</p>
   <div id="actM" hidden><button id="mOk" class="pri" type="button">Shu yerga qo'yish</button><button id="mNo" type="button">Bekor qilish</button></div>
  </section>
- <section id="v-prj"><div class="in"><h1>Loyihalar</h1>
-  <div id="acc"><div id="aIn"><p>Google bilan kirsangiz, nuqtalar bazaga o'zi yuklanadi va bir necha kishi bitta loyihaga yig'adi.</p><button id="aGo" class="wide" type="button">Google bilan kirish</button></div>
-   <div id="aOk" hidden><div><b id="aN"></b><small id="aS" role="status"></small></div><button id="aOut" type="button">Chiqish</button></div></div><p class="nt" id="pN" hidden>Avval loyiha oching. Barcha nuqta, atribut va rasmlar shu loyihaga yig'iladi.</p>
-  <form id="pNew"><label for="pNm">Yangi loyiha nomi</label><input id="pNm" type="text" maxlength="40" placeholder="Masalan: Andijon bug'doy" autocomplete="off"><button class="pri wide" type="submit">Loyiha ochish</button></form>
-  <ul id="pls"></ul>
-  <div id="team" hidden><h2 id="tmH"></h2><p class="nt" id="tmN"></p><div id="tmA"><button id="inv" class="wide pri" type="button">Taklif havolasini yuborish</button></div><ul id="mem"></ul></div>
-  <form id="jn"><h2>Jamoa loyihasiga qo'shilish</h2><label for="jnI">Sizga yuborilgan havola</label><input id="jnI" type="text" autocomplete="off" placeholder="https://dalanuqta.github.io/#q=…"><button class="wide" type="submit">Qo'shilish</button></form></div></section>
+ <section id="v-prj"><div class="in"><h1>Loyiha</h1>
+  <div id="aIn"><p>Google bilan kirsangiz, nuqtalar bazaga o'zi yuklanadi va jamoa bitta loyihaga yig'adi.</p><button id="aGo" class="pri wide" type="button">Google bilan kirish</button></div>
+  <div id="pj" hidden><label for="prj">Ochiq loyiha nomi</label><input id="prj" type="text" maxlength="40" autocomplete="off">
+   <p id="outI"></p><p id="aS" role="status"></p>
+   <button id="oZip" class="pri wide" type="button">ZIP yuklab olish</button><p class="nt">Ichida SHP, CSV, GeoJSON va rasmlar.</p>
+   <div class="two"><button id="oKmz" type="button">Google Earth (KMZ)</button><button id="oShr" type="button" hidden>ZIP yuborish</button></div>
+   <p id="outS" role="status"></p><p class="nt" id="outN"></p></div>
+  <div id="team" hidden><h2 id="tmH"></h2><p class="nt" id="tmN"></p><div id="tmA"><button id="inv" class="wide" type="button">Taklif havolasini yuborish</button></div><ul id="mem"></ul></div>
+  <p class="nt" id="pN" hidden>Avval loyiha oching. Barcha nuqta, atribut va rasmlar shu loyihaga yig'iladi.</p>
+  <div id="plB"><h2>Hamma loyihalar</h2><ul id="pls"></ul></div>
+  <details id="nwD"><summary>Yangi loyiha ochish</summary><form id="pNew"><label for="pNm">Yangi loyiha nomi</label><input id="pNm" type="text" maxlength="40" placeholder="Masalan: Andijon bug'doy" autocomplete="off"><button class="pri wide" type="submit">Loyiha ochish</button></form></details>
+  <details id="jnD"><summary>Havola bilan jamoaga qo'shilish</summary><form id="jn"><label for="jnI">Sizga yuborilgan havola</label><input id="jnI" type="text" autocomplete="off" placeholder="https://dalanuqta.github.io/#q=…"><button class="pri wide" type="submit">Qo'shilish</button></form></details>
+  <details id="del" hidden><summary>Loyihani o'chirish yoki chiqish</summary><p class="nt" id="wpT"></p><button id="wipe" class="wide bad" type="button">Loyihani o'chirish</button></details></div></section>
  <section id="v-list"><div class="in"><h1>Nuqtalar</h1><div id="sum"></div><ul id="lst"></ul></div></section>
- <section id="v-out"><div class="in"><h1>Yuklash</h1><div id="outI"></div>
-  <label for="prj">Loyiha nomi (fayl nomida turadi)</label><input id="prj" type="text" maxlength="40" placeholder="Masalan: Andijon bug'doy" autocomplete="off">
-  <button id="oZip" class="pri wide" type="button">ZIP yuklash: SHP, CSV, GeoJSON, rasmlar</button>
-  <button id="oKmz" class="wide" type="button">Google Earth uchun KMZ</button>
-  <button id="oShr" class="wide" type="button" hidden>Faylni yuborish</button>
-  <p id="outS" role="status"></p>
-  <p class="nt" id="outN"></p>
-  <h2>Loyihani o'chirish</h2><p class="nt" id="wpT"></p><button id="wipe" class="wide bad" type="button">Loyihani o'chirish</button></div></section>
  <section id="v-set"><div class="in"><h1>Sozlash</h1>
+  <div id="aOk" hidden><div><b id="aN"></b><small>Google hisobingiz</small></div><button id="aOut" type="button">Chiqish</button></div>
   <h2>Ustunlar</h2><p class="nt">Ochiq loyihaning har bir nuqtasida shu savollar chiqadi. Yangi loyiha ustunlarni ochiq loyihadan oladi. Birinchi ro'yxatli ustun xaritada rangni belgilaydi.</p><p class="nt" id="fRo" hidden><b>Ustunlarni faqat loyiha egasi o'zgartiradi.</b></p><div id="flds"></div>
   <button id="fAdd" class="wide" type="button">Ustun qo'shish</button>
   <h2>Internetsiz xarita</h2><p class="nt">Oddiy xaritada (OpenStreetMap) ko'rilgan joylar o'zi saqlanib boradi. Sun'iy yo'ldosh surati internet bilan ko'rinadi. GPS va nuqta qo'yish internetsiz ham ishlaydi.</p>
   <div id="insB"><h2>Telefonga o'rnatish</h2><p class="nt" id="insT">Android: brauzer menyusi ⋮ → «Bosh ekranga qo'shish». iPhone: Safari'da ulashish belgisi → «На экран Домой».</p><button id="ins" class="wide pri" type="button" hidden>Telefonga o'rnatish</button></div>
   <h2>Ilova haqida</h2><p class="nt">DalaNuqta, muallif Mamajonov Umidjon. Bepul, o'qish va ilmiy tadqiqot uchun. Xarita: Esri World Imagery (Esri, Maxar, Earthstar Geographics), © OpenStreetMap contributors. Muallif: <a href="https://t.me/MamajonovUmidjon" target="_blank" rel="noopener">Telegram</a></p></div></section>
 </main>
-<nav id="nav"><button data-v="map" class="on" type="button"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg>Xarita</button><button data-v="list" type="button"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Nuqtalar <em id="cnt"></em></span></button><button data-v="out" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Yuklash<i id="dot" hidden></i></span></button><button data-v="set" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Sozlash</button></nav>
+<nav id="nav"><button data-v="map" class="on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg>Xarita</button><button data-v="list" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Nuqtalar <em id="cnt"></em></span></button><button id="addG" type="button" aria-label="Turgan joyimga nuqta qo'yish"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></i><span>Nuqta</span></button><button data-v="prj" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Loyiha<i id="dot" hidden></i></span></button><button data-v="set" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Sozlash</button></nav>
 <div id="shB" hidden><div id="sh" role="dialog" aria-modal="true" aria-labelledby="shT" tabindex="-1">
- <div class="shH"><b id="shT"></b><button id="shX" type="button" aria-label="Yopish">✕</button></div>
- <div class="shC"><div id="shP"></div><p class="nt" id="shBy"></p><button id="same" type="button">Oldingi nuqtadagidek to'ldirish</button><div id="shF"></div>
- <h2>Rasmlar</h2><div id="phs"></div><p class="nt" id="phN"></p><div class="two" id="shPh"><label class="btn" for="cam">Rasm olish</label><label class="btn" for="gal">Galereyadan</label></div>
+ <div class="shH"><div><b id="shT"></b><div id="shP"></div></div><button id="shX" type="button" aria-label="Yopish">✕</button></div>
+ <div class="shC"><p class="nt" id="shBy"></p><div id="tools"><button id="same" type="button">Oldingidek to'ldirish</button></div><div id="shF"></div>
+ <h2>Rasm</h2><div id="phR"><label class="btn cam" for="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>Rasm olish</label><div id="phs"></div><label class="btn" for="gal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4Z"/><path d="m4 16 5-5 4 4 3-3 4 4"/></svg>Galereya</label></div><p class="nt" id="phN"></p><div id="shF2"></div>
  <input id="cam" class="vh" type="file" accept="image/*" capture="environment"><input id="gal" class="vh" type="file" accept="image/*" multiple>
  <div id="edB"><button id="shGo" type="button">Xaritada ko'rsatish</button><button id="shD" class="bad" type="button">Nuqtani o'chirish</button></div></div>
  <div class="shB"><button id="shS" class="pri wide" type="button">Saqlash</button></div></div></div>
